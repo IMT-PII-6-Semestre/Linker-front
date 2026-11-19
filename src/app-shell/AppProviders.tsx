@@ -37,6 +37,9 @@ import { createStoreContext } from "./createStoreContext";
 import { resolveAppOrigin, type AppOrigin } from "./origin";
 import { ApiAuthRepository } from "@/features/auth/data/apiAuthRepository";
 import { ApiProfileRepository } from "@/features/profile/data/apiProfileRepository";
+import { ApiFeedRepository } from "@/features/feed/data/apiFeedRespository";
+import { ApiChatRepository } from "@/features/chat/data/apiChatRepository";
+import { ApiAdminRepository } from "@/features/admin/data/apiAdminRepository";
 
 const OriginContext = createContext<AppOrigin | null>(null);
 const SessionStoreContext = createContext<StoreApi<SessionState> | null>(null);
@@ -104,12 +107,19 @@ export function AppProviders({
       ),
       feed: createFeedStore(
         feedRepository ??
-          new FakeFeedRepository(undefined, (match) =>
-            fakeChat.createFromMatch(match),
-          ),
+          (useApi
+            ? new ApiFeedRepository()
+            : new FakeFeedRepository(undefined, (match) =>
+                fakeChat.createFromMatch(match),
+              )),
       ),
-      chat: createChatStore(chatRepository ?? fakeChat),
-      admin: createAdminStore(adminRepository ?? new FakeAdminRepository()),
+      chat: createChatStore(
+        chatRepository ?? (useApi ? new ApiChatRepository() : fakeChat),
+      ),
+      admin: createAdminStore(
+        adminRepository ??
+          (useApi ? new ApiAdminRepository() : new FakeAdminRepository()),
+      ),
     };
   });
 

@@ -1,6 +1,5 @@
-import { MaterialIcons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInUp, ZoomIn } from 'react-native-reanimated';
+import { StyleSheet, View, Image } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppFonts, AppSpacing } from '@/app-shell/theme/tokens';
 import { useAppTheme } from '@/app-shell/theme/ThemeProvider';
@@ -18,7 +17,7 @@ interface MatchOverlayProps {
   onKeepSwiping: () => void;
 }
 
-/** "IT'S A MATCH!" — tela roxa do protótipo, com os dois avatares. */
+/** "IT'S A LINK!" — tela roxa do protótipo, com os dois avatares. */
 export function MatchOverlay({ post, myName, onSendMessage, onKeepSwiping }: MatchOverlayProps) {
   const colors = useAppTheme();
   const otherName = post.kind === 'vaga' ? post.empresaNome : post.nome;
@@ -36,22 +35,26 @@ export function MatchOverlay({ post, myName, onSendMessage, onKeepSwiping }: Mat
         style={[styles.root, { backgroundColor: colors.primary + 'F2' }]}
       >
         <Animated.Text
-          entering={ZoomIn.springify().damping(12)}
+          entering={FadeIn.duration(250)}
           accessibilityRole="header"
           style={[styles.title, { color: colors.onPrimary }]}
         >
-          IT&apos;S A MATCH!
+          IT&apos;S A LINK!
         </Animated.Text>
 
-        <Animated.View entering={FadeIn.delay(150)} style={styles.avatars}>
+        <Animated.View entering={FadeIn.delay(80).duration(250)} style={styles.avatars}>
           <Avatar name={myName} size={96} bordered />
-          <View style={[styles.heart, { backgroundColor: colors.surface }]}>
-            <MaterialIcons name="favorite" size={22} color={colors.primary} />
+          <View style={[styles.iconContainer, { backgroundColor: colors.surface }]}>
+            <Image
+              source={require('../../../../assets/link.png')}
+              style={styles.centerImage}
+              resizeMode="contain"
+            />
           </View>
           <Avatar name={otherName} uri={otherFoto} size={96} bordered />
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.delay(250)} style={styles.bottom}>
+        <Animated.View entering={FadeIn.delay(150).duration(250)} style={styles.bottom}>
           <AppText align="center" style={[styles.message, { color: colors.onPrimary }]} accessibilityLiveRegion="assertive">
             {message}
           </AppText>
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  heart: {
+  iconContainer: {
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -89,6 +92,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginHorizontal: -12,
     zIndex: 1,
+    overflow: 'hidden',
+  },
+  centerImage: {
+    width: 26,
+    height: 26,
   },
   bottom: {
     width: '100%',

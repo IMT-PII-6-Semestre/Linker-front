@@ -1,7 +1,7 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -38,9 +38,9 @@ import { SwipeCard, type SwipeCardHandle } from "./SwipeCard";
 const SEARCH_DEBOUNCE_MS = 350;
 
 /**
- * Página 4 — Feed, o núcleo do app. Candidato vê vagas; empresa escolhe uma
- * das suas vagas e vê currículos para ela. Swipe (ou botões) para dar
- * match/passar, busca por palavra-chave, filtro de região e detalhes do post.
+- Página 4 — Feed, o núcleo do app. Candidato vê vagas; empresa escolhe uma
+- das suas vagas e vê currículos para ela. Swipe (ou botões) para dar
+- match/passar, busca por palavra-chave, filtro de região e detalhes do post.
  */
 export function FeedScreen() {
   const colors = useAppTheme();
@@ -259,14 +259,14 @@ export function FeedScreen() {
                 label="Ver detalhes"
                 small
                 background={colors.surface}
-                color={colors.primary}
+                color={colors.onSurfaceVariant}
                 onPress={() => setDetails(visible[0])}
               />
               <ActionButton
                 testID="feed-like"
-                icon="favorite"
+                image={require("../../../../assets/link.png")}
                 label="Dar match"
-                background={colors.primary}
+                background={colors.surface} 
                 color={colors.onPrimary}
                 onPress={() => decide("like")}
               />
@@ -305,7 +305,8 @@ export function FeedScreen() {
 }
 
 interface ActionButtonProps {
-  icon: keyof typeof MaterialIcons.glyphMap;
+  icon?: keyof typeof MaterialIcons.glyphMap;
+  image?: ImageSourcePropType;
   label: string;
   background: string;
   color: string;
@@ -317,6 +318,7 @@ interface ActionButtonProps {
 /** Botões redondos de ação (❌ / ✔️ do protótipo), alternativa ao gesto. */
 function ActionButton({
   icon,
+  image,
   label,
   background,
   color,
@@ -339,10 +341,27 @@ function ActionButton({
           height: size,
           borderRadius: size / 2,
           backgroundColor: background,
+          overflow: "hidden",
+          position: "relative",
         },
       ]}
     >
-      <MaterialIcons name={icon} size={small ? 22 : 30} color={color} />
+      {image ? (
+        <Image
+          source={image}
+          style={{
+            position: "absolute",
+            width: 36,
+            height: 36,
+            top: "50%",
+            left: "50%",
+            transform: [{ translateX: -18 }, { translateY: -18 }], // Centralização exata
+          }}
+          resizeMode="contain"
+        />
+      ) : icon ? (
+        <MaterialIcons name={icon} size={small ? 22 : 30} color={color} />
+      ) : null}
     </PressableScale>
   );
 }

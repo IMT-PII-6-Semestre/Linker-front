@@ -1,10 +1,11 @@
-
+import { MaterialIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
-import { AppSpacing } from '@/app-shell/theme/tokens';
+import { AppRadius, AppSpacing } from '@/app-shell/theme/tokens';
+import { useAppTheme } from '@/app-shell/theme/ThemeProvider';
 import { AppText } from '@/core/ui/AppText';
-import { Button } from '@/core/ui/Button';
+import { PressableScale } from '@/core/ui/PressableScale';
 import { SheetModal } from '@/core/ui/SheetModal';
 import { Tag, TagList } from '@/core/ui/Tag';
 import { formatYears } from '@/features/auth/domain/registration';
@@ -24,8 +25,13 @@ interface PostDetailsSheetProps {
   onDecide?: (direction: SwipeDirection) => void;
 }
 
+const PASS_COLOR = '#C92A2A';
+const LINK_COLOR = '#7B2CBF';
+
 /** "Ver detalhes": o post completo, com as mesmas ações do card. */
 export function PostDetailsSheet({ post, onClose, onDecide }: PostDetailsSheetProps) {
+  const colors = useAppTheme();
+
   return (
     <SheetModal
       visible
@@ -35,20 +41,51 @@ export function PostDetailsSheet({ post, onClose, onDecide }: PostDetailsSheetPr
       footer={
         onDecide ? (
           <View style={styles.actions}>
-            <Button
-              label="Passar"
-              variant="outline"
-              icon="close"
+            <PressableScale
+              testID="details-pass"
+              pressedScale={0.96}
+              accessibilityRole="button"
+              accessibilityLabel="Passar"
               onPress={() => onDecide('pass')}
-              style={styles.flex}
-            />
-            <Button
+              style={[
+                styles.flex,
+                styles.actionButtonBase,
+                {
+                  backgroundColor: PASS_COLOR,
+                  borderColor: PASS_COLOR,
+                },
+              ]}
+            >
+              <MaterialIcons name="close" size={20} color={colors.surface} />
+              <AppText variant="bodyStrong" style={{ color: colors.surface }}>
+                Passar
+              </AppText>
+            </PressableScale>
+
+            <PressableScale
               testID="details-like"
-              label="Dar match"
-              icon="favorite"
+              pressedScale={0.96}
+              accessibilityRole="button"
+              accessibilityLabel="Dar link"
               onPress={() => onDecide('like')}
-              style={styles.flex}
-            />
+              style={[
+                styles.flex,
+                styles.actionButtonBase,
+                {
+                  backgroundColor: 'transparent',
+                  borderColor: LINK_COLOR,
+                },
+              ]}
+            >
+              <Image
+                source={require('../../../../assets/link.png')}
+                style={styles.linkIcon}
+                resizeMode="contain"
+              />
+              <AppText variant="bodyStrong" style={{ color: LINK_COLOR }}>
+                Dar link
+              </AppText>
+            </PressableScale>
           </View>
         ) : undefined
       }
@@ -140,35 +177,33 @@ function VagaDetails({ post }: { post: VagaPost }) {
 function CandidatoDetails({ post }: { post: CandidatoPost }) {
   return (
     <>
-    <Section title="Informações básicas">
-      <TagList>
+      <Section title="Informações básicas">
+        <TagList>
+          <Tag
+            tone="neutral"
+            icon="location-on"
+            label={`KSJ${post.local}`}
+          />
 
-         <Tag
-          tone="neutral"
-          icon="location-on"
-          label={`${post.local}`}
-        /> 
+          <Tag
+            tone="neutral"
+            icon="person"
+            label={`${post.idade} anos`}
+          />
 
-        <Tag
-          tone="neutral"
-          icon="person"
-          label={`${post.idade} anos`}
-        />
+          <Tag
+            tone="neutral"
+            icon="work"
+            label={post.cargoDesejado}
+          />
 
-        <Tag
-          tone="neutral"
-          icon="work"
-          label={post.cargoDesejado}
-        />
-
-        <Tag
-          tone="neutral"
-          icon="work"
-          label={`${formatYears(post.anosExperiencia)} de experiência`}
-        />
-
-      </TagList>
-    </Section>
+          <Tag
+            tone="neutral"
+            icon="work"
+            label={`${formatYears(post.anosExperiencia)} de experiência`}
+          />
+        </TagList>
+      </Section>
 
       <Section title="Sobre o candidato">
         <AppText color="onSurface">
@@ -239,5 +274,19 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  actionButtonBase: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: AppSpacing.xs,
+    borderRadius: AppRadius.button ?? 12,
+    borderWidth: 1.5,
+    paddingHorizontal: AppSpacing.md,
+    minHeight: 48,
+  },
+  linkIcon: {
+    width: 20,
+    height: 20,
   },
 });

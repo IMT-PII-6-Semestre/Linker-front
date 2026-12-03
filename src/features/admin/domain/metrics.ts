@@ -47,18 +47,20 @@ export interface AdminMetrics {
 }
 
 export const AGE_BUCKETS: { faixa: string; min: number; max: number }[] = [
-  { faixa: '14–17', min: 14, max: 17 },
-  { faixa: '18–24', min: 18, max: 24 },
-  { faixa: '25–34', min: 25, max: 34 },
-  { faixa: '35–44', min: 35, max: 44 },
-  { faixa: '45–59', min: 45, max: 59 },
-  { faixa: '60+', min: 60, max: Infinity },
+  { faixa: "14–17", min: 14, max: 17 },
+  { faixa: "18–24", min: 18, max: 24 },
+  { faixa: "25–34", min: 25, max: 34 },
+  { faixa: "35–44", min: 35, max: 44 },
+  { faixa: "45–59", min: 45, max: 59 },
+  { faixa: "60+", min: 60, max: Infinity },
 ];
 
 const average = (values: number[]): number | null =>
-  values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
+  values.length === 0
+    ? null
+    : values.reduce((a, b) => a + b, 0) / values.length;
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "dd/mm" do início da semana. */
 export function weekLabel(ms: number): string {
@@ -75,12 +77,14 @@ export function computeMetrics(snapshot: PlatformSnapshot): AdminMetrics {
     empresas,
     matches: snapshot.matches,
     curtidas: snapshot.curtidas,
-    taxaMatch: snapshot.curtidas > 0 ? snapshot.matches / snapshot.curtidas : null,
+    taxaMatch:
+      snapshot.curtidas > 0 ? snapshot.matches / snapshot.curtidas : null,
     mediaVagasPorEmpresa: average(snapshot.vagasPorEmpresa),
     mediaIdade: average(snapshot.candidatoAges),
     variacaoNovos:
       snapshot.novos30dAnteriores > 0
-        ? (snapshot.novosUltimos30d - snapshot.novos30dAnteriores) / snapshot.novos30dAnteriores
+        ? (snapshot.novosUltimos30d - snapshot.novos30dAnteriores) /
+          snapshot.novos30dAnteriores
         : null,
     novosUltimos30d: snapshot.novosUltimos30d,
     matchesPorSemana: snapshot.matchesPorSemana.map((w) => ({
@@ -89,7 +93,9 @@ export function computeMetrics(snapshot: PlatformSnapshot): AdminMetrics {
     })),
     faixasEtarias: AGE_BUCKETS.map((b) => ({
       faixa: b.faixa,
-      candidatos: snapshot.candidatoAges.filter((age) => age >= b.min && age <= b.max).length,
+      candidatos: snapshot.candidatoAges.filter(
+        (age) => age >= b.min && age <= b.max,
+      ).length,
     })),
     geradoEm: snapshot.geradoEm,
   };
@@ -109,13 +115,13 @@ export function formatCompact(n: number): string {
 export function formatInteger(n: number): string {
   return Math.round(n)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
 /** Decimal com vírgula; remove ",0" final. */
 export function formatDecimal(n: number, digits = 1): string {
   const fixed = n.toFixed(digits);
-  const [int, dec] = fixed.split('.');
+  const [int, dec] = fixed.split(".");
   const intPart = formatInteger(Number(int));
   return dec && Number(dec) !== 0 ? `${intPart},${dec}` : intPart;
 }
